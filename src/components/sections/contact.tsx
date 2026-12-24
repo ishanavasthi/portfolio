@@ -19,7 +19,7 @@ export function Contact() {
     <section id="contact" className="py-[88px]">
       <div className="mx-auto max-w-[1080px] px-6">
         <Reveal direction="up">
-          <SectionHead index="04" title="Contact" />
+          <SectionHead index="05" title="Contact" />
         </Reveal>
 
         <motion.div

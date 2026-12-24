@@ -618,7 +618,7 @@ export const projects: readonly Project[] = [
 /**
  * Selected-work order. Projects with a screenshot lead — they carry the
  * visual weight of the grid — and everything else keeps its curated array
- * order behind them (sort is stable). Single source for the home ledger and
+ * order behind them (sort is stable). Single source for the home showcase and
  * the /projects hero grid so both surfaces agree.
  */
 export const featuredProjects = projects
