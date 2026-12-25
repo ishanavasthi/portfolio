@@ -24,7 +24,7 @@ export function About({ activity }: { activity?: React.ReactNode }) {
     >
       <div className="mx-auto max-w-[1080px] px-6">
         <Reveal direction="up">
-          <SectionHead index="01" title="About" />
+          <SectionHead index="03" title="About" />
         </Reveal>
 
         <motion.div

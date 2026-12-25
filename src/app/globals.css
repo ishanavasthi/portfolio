@@ -61,7 +61,7 @@
   --text-dim: #a3a3a3;
   --muted: #737b89;
   --accent: #6ee7b7;
-  /* Signal color for interactive motion — the dot-lattice glow, the ledger
+  /* Signal color for interactive motion — the dot-lattice glow, the project card
      trace sweep, the status-dot radar ping. Aliased to the accent so the site
      stays single-hue; change here if signal effects ever need to diverge from
      UI accent states. */
@@ -113,10 +113,10 @@
   }
 }
 
-/* A thin signal blip sweeping along a ledger row's top border on hover — a
-   span lighting up in a trace view. The animated element is row-width with
+/* A thin signal blip sweeping along a project card's caption border on hover — a
+   span lighting up in a trace view. The animated element is card-width with
    the glow only in the tail of its gradient, so a plain -100% → 100%
-   translate carries the blip across the whole row on transforms alone. */
+   translate carries the blip across the whole card on transforms alone. */
 @keyframes trace-sweep {
   from {
     transform: translateX(-100%);
@@ -250,4 +250,31 @@
     outline-offset: 3px;
     border-radius: 2px;
   }
+}
+
+/* AffectUI's Tool Call Card (components/ui/tool-call-card-clean.tsx) bound to
+   the site's tokens. Overridden here rather than in the file so it can be
+   re-installed from the registry without losing the theme. */
+.agent-run .ui-tclc {
+  --aui-font: var(--font-geist-sans);
+  --aui-font-mono: var(--font-geist-mono);
+  --aui-radius-lg: 6px;
+  --ui-tclc-card: var(--surface);
+  --ui-tclc-strong: var(--text);
+  --ui-tclc-ink: var(--text);
+  --ui-tclc-text: var(--text-dim);
+  --ui-tclc-muted: var(--text-dim);
+  --ui-tclc-icon: var(--text-dim);
+  --ui-tclc-line: var(--border);
+  --ui-tclc-code: var(--bg);
+  --ui-tclc-accent: var(--agent-signal);
+  --ui-tclc-key: var(--text);
+  --ui-tclc-str: var(--text-dim);
+  --ui-tclc-num: var(--agent-signal);
+  --ui-tclc-lit: var(--agent-signal);
+  --ui-tclc-shadow: 0 0 0 1px var(--border);
+  --ui-tclc-focus: var(--accent);
+}
+.agent-run .ui-tclc__ok path {
+  stroke: var(--bg);
 }

@@ -12,20 +12,20 @@ here, and don't add a second thing that demands attention.
 | --- | --- | --- |
 | `src/lib/motion/variants.ts` | `EASE_SIGNATURE`, `springSettle`, `VIEWPORT_ONCE`, `staggerContainer`, `fadeUpItem` | Imported everywhere. `EASE_SIGNATURE` is the one deceleration curve for scheduled motion; `springSettle` is for cursor-tracking only; `staggerContainer`/`fadeUpItem` drive the hero, stats, about, skills and contact groups directly. |
 | `src/components/motion/use-skip-entrance.ts` | `useSkipEntrance()`, `staticCapture` | Every motion component. Returns true for `prefers-reduced-motion: reduce` **or** `NEXT_PUBLIC_STATIC_CAPTURE=1`. Always use this instead of raw `useReducedMotion()`. |
-| `src/components/motion/reveal.tsx` | `Reveal` | Section heads, 5 places: `sections/about.tsx`, `sections/skills.tsx`, `sections/projects.tsx`, `sections/contact.tsx`, and `app/projects/page.tsx`. One-off blocks only — sets belong in a `StaggerGroup`. |
-| `src/components/motion/stagger.tsx` | `StaggerGroup`, `StaggerItem` | `StaggerGroup` drives the project cascade on `/projects` (`components/projects/project-cascade.tsx`) in `mode="mount"`, so the cascade replays when the filter remounts it with a new key, and the homepage featured ledger (`sections/projects.tsx`) in the default `mode="inView"`, where each `ProjectLedgerRow` sits in a `StaggerItem`. Cascade cards supply their own `cardVariants` instead of `StaggerItem` because they carry an extra `exit` state. |
+| `src/components/motion/reveal.tsx` | `Reveal` | Section heads, 6 places: `sections/agent-run.tsx`, `sections/about.tsx`, `sections/skills.tsx`, `sections/projects.tsx`, `sections/contact.tsx`, and `app/projects/page.tsx`. One-off blocks only — sets belong in a `StaggerGroup`. |
+| `src/components/motion/stagger.tsx` | `StaggerGroup`, `StaggerItem` | `StaggerGroup` drives the project cascade on `/projects` (`components/projects/project-cascade.tsx`) in `mode="mount"`, so the cascade replays when the filter remounts it with a new key, and, in the default `mode="inView"`, the two tiers of homepage project cards (`sections/projects.tsx`, each `ProjectShowcaseCard` in a `StaggerItem`) and the recorded run (`sections/agent-run.tsx`). Cascade cards supply their own `cardVariants` instead of `StaggerItem` because they carry an extra `exit` state. |
 | `src/components/motion/text-reveal.tsx` | `TextReveal` | The hero `h1` **only** (`sections/hero.tsx`). Word-by-word rise behind per-word clip masks. Inherits `hidden`/`show` from the hero's stagger container by default; `standalone` drives its own entrance. |
 | `src/components/motion/magnetic-button.tsx` | `MagneticButton` | The hero "View projects" CTA **only** (`sections/hero.tsx`). Wraps rather than clones, so the anchor keeps its href, hover styles and focus ring. |
 | `src/components/motion/tilt-card.tsx` | `TiltCard` | `/projects` cards (`components/projects/project-card.tsx`) — **the `/projects` signature moment**. 3D tilt on a spring plus a raw-pointer mint spotlight. Used nowhere else, by design. |
-| `src/components/projects/project-video.tsx` | `ProjectVideo` | The 16/10 media slot of `ProjectCard` when a project has `video` (`src/lib/projects.ts`); currently Preflight and AlphaDesk (video wins over `image` when both are set). A short silent loop: plays on hover/focus-within (fine pointer) or at ≥60% visible (touch, one video at a time), fades over the poster in 200ms with `EASE_SIGNATURE`, pauses and rewinds on leave or a hidden tab. Under `useSkipEntrance` the `<video>` is never mounted, so the poster is the whole experience. |
+| `src/components/projects/project-video.tsx` | `ProjectVideo` | The 16/10 media slot of `ProjectCard` on `/projects` and `ProjectShowcaseCard` on the homepage when a project has `video` (`src/lib/projects.ts`); twelve projects as of batch 2 (video wins over `image` when both are set). A short silent loop: plays on hover/focus-within (fine pointer) or at ≥60% visible (touch, one video at a time), fades over the poster in 200ms with `EASE_SIGNATURE`, pauses and rewinds on leave or a hidden tab. Under `useSkipEntrance` the `<video>` is never mounted, so the poster is the whole experience. |
 | `src/components/motion/dot-lattice.tsx` | `DotLattice` | Behind the hero **only** (`sections/hero.tsx`) — **the homepage signature moment**. A canvas grid of faint dots that lean toward the cursor and warm to the signal color around it. |
 | `src/components/motion/cursor-spotlight.tsx` | `CursorSpotlight` | Mounted once in `app/layout.tsx`. A whisper-alpha radial glow trailing the cursor on every page except `/projects`, where TiltCard is the only allowed light source. |
 | `src/components/motion/count-up.tsx` | `CountUp` | The four numbers in the stats band (`sections/stats.tsx`). Rolls 0 → value on first reveal; server HTML always carries the real number. |
 | `src/app/template.tsx` | default `Template` | Wraps every route. 0.3s fade-and-rise on the template remount Next.js performs per navigation — no state, no exit animation, nothing to fight that remount. |
 
 Three micro-interactions live outside the kit as CSS keyframes in
-`globals.css`: the **trace sweep** on ledger rows
-(`components/projects/project-ledger-row.tsx` — a signal blip crosses a row's
+`globals.css`: the **trace sweep** on homepage project cards
+(`components/projects/project-showcase-card.tsx` — a signal blip crosses the caption's
 top border once per hover, like a span lighting up in a trace view), the
 **radar ping** on the hero status dot (one soft ring every 3.2s), and the
 **stats signal circuit** (`sections/stats.tsx` + the `stats-circuit-*`
@@ -35,20 +35,49 @@ the strips are mounted only while the band is in view). The first two are
 disabled by `motion-reduce:`; the circuit is gated through `useSkipEntrance`
 like the kit components.
 
+### The recorded run (`sections/agent-run.tsx`)
+
+One real Agent Store purchase, from `src/lib/agent-run.ts`, shown with
+AffectUI's Tool Call Card (`components/ui/tool-call-card-clean.tsx`, MIT,
+installed from its shadcn registry and themed from `globals.css`). It is a
+record, not a replay: the steps don't play, and the only motion is the shared
+stagger and the card's own open/close, which AffectUI disables under
+`prefers-reduced-motion`. The log has no per-step timings, so none are shown.
+
 ### Card loops (`ProjectVideo`)
 
 The loops are content, not decoration: each one shows something true about
 the project (Preflight's is the PR check and metric table its gate posted). They
-stay subordinate to TiltCard by only running under the reader's own hover or,
-on touch, for the one card most in view — nothing on `/projects` plays on its
+stay subordinate to each page's signature (`TiltCard` on `/projects`,
+`DotLattice` on the homepage) by only running under the reader's own hover or,
+on touch, for the one card most in view — nothing on either page plays on its
 own while you look at something else. Authoring rules for new ones: 16:10
 (1280x800), 6–10s, seamless loop, no audio, one ease family (power4 ≈
 `EASE_SIGNATURE`), large type, and a poster frame that reads on its own.
 Encode MP4 (H.264, CRF ~28, `+faststart`, no audio track) plus WebM (VP9),
-each under ~1.5 MB. The house style is "artifact": the project's literal UI
-with a camera move and one highlighted moment, not a diagram or a type
-sequence. Files are named `public/projects/<slug>.mp4`, `<slug>.webm` and
-`<slug>-poster.webp`.
+each under ~1.5 MB. Files are named `public/projects/<slug>.mp4`,
+`<slug>.webm` and `<slug>-poster.webp`.
+
+**One form per project.** The first four loops all used the same frame (a
+dark panel, mono labels, one highlighted row) and read as one video repeated.
+Since batch 2 every loop takes the form of the thing the project actually
+produces, and no two share a layout:
+
+| Loop | Form |
+| --- | --- |
+| Preflight, AlphaDesk, Agent Store, ClinicFlow | the product's literal UI with one highlighted moment |
+| AgentGrid | swimlane timeline, playhead sweeping lanes |
+| Panorama | full-bleed terminal, output streaming line by line |
+| Swiggy Claw | a chat thread with tool-call chips and the guard's refusal |
+| ReviewGrid | a unified diff with line-anchored annotations and a verdict stamp |
+| Verdict Desk | typographic state machine with the psql error under it |
+| Message Router | three-column sorting board, cards travelling into columns |
+| KV-Cache | one number filling the frame over a progress rule |
+| Lenny Growth Assistant | reader view, a citation chip opening into a scrubber |
+
+Pick a form the project does not already share with another card before
+authoring a new loop. Sources live outside the repo (the `hf/` folder next to
+the worktree that built them); only the encoded files are committed.
 
 ## The cursor layer
 

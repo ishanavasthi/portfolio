@@ -46,9 +46,12 @@ const FINE_HOVER = "(hover: hover) and (pointer: fine)";
 export function ProjectVideo({
   video,
   className,
+  sizes,
 }: {
   video: NonNullable<Project["video"]>;
   className?: string;
+  /** Rendered width of the slot, so small cards fetch a small poster. */
+  sizes?: string;
 }) {
   const skipEntrance = useSkipEntrance();
   const slotRef = useRef<HTMLSpanElement>(null);
@@ -162,6 +165,7 @@ export function ProjectVideo({
           alt={video.alt}
           width={1280}
           height={800}
+          sizes={sizes}
           loading="lazy"
           className="absolute inset-0 size-full object-cover object-top"
         />

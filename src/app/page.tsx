@@ -4,6 +4,7 @@ import { graph, ids, pageMetadata, personNode } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { ACTIVITY_SYNCED_AT } from "@/lib/project-activity";
 import { Hero } from "@/components/sections/hero";
+import { AgentRun } from "@/components/sections/agent-run";
 import { Stats } from "@/components/sections/stats";
 import { About } from "@/components/sections/about";
 import { GitHubActivity } from "@/components/sections/github-activity";
@@ -45,9 +46,10 @@ export default function HomePage() {
       <JsonLd data={homeJsonLd} />
       <Hero />
       <Stats />
+      <Projects />
+      <AgentRun />
       <About activity={<GitHubActivity />} />
       <Skills />
-      <Projects />
       <Contact />
     </>
   );

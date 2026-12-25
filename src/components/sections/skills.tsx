@@ -18,7 +18,7 @@ export function Skills() {
     <section id="skills" className="border-b border-border py-[88px]">
       <div className="mx-auto max-w-[1080px] px-6">
         <Reveal direction="up">
-          <SectionHead index="02" title="Skills — with receipts" />
+          <SectionHead index="04" title="Skills — with receipts" />
         </Reveal>
 
         <motion.div
